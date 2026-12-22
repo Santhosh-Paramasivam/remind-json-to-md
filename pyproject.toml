@@ -1,6 +1,6 @@
 [project]
 name = "remind_json_to_md"
-version = "0.0.1"
+version = "0.0.2"
 description = "Converts remind's json output to markdown"
 dependencies = [
     "click>=8.1",
@@ -13,5 +13,8 @@ remind_json_to_md = "remind_json_to_md.remind_json_to_md:remind_json_to_md"
 requires = ["flit_core<4"]
 build-backend = "flit_core.buildapi"
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = ["build", "black"]
+test = ["pytest", "coverage"]
+all = [{include-group = "dev"},{include-group = "test"}]
+

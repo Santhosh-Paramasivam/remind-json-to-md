@@ -1,5 +1,4 @@
 from enum import Enum
-from os import wait
 from typing import cast
 from pathlib import Path
 from datetime import datetime
@@ -9,16 +8,17 @@ from json import loads
 
 CONFIG_PATH = Path.home() / ".config" / "remind_json_to_md.json"
 
-def get_md_file_path(md_folder_path):
+
+def get_md_file_path(md_folder_path: Path) -> Path:
     current_date = datetime.now().date()
     return md_folder_path / (str(current_date) + ".md")
 
 
-def load_config():
+def load_config() -> Path | None:
     if not CONFIG_PATH.exists():
         return None
     with open(CONFIG_PATH, "r") as config:
-        config_values = loads("".join(config.readlines()))
+        config_values = cast(dict[str, str], loads("".join(config.readlines())))
         md_folder_path = Path(config_values["md_folder_path"])
         return md_folder_path
 
@@ -56,7 +56,7 @@ def format_into_md(element: MarkdownElement, input: str) -> str:
 @click.option(
     "--daily",
     "-d",
-    is_flag = True,
+    is_flag=True,
     help=f"Write the output markdown into an obsidian dailies file specified in the {CONFIG_PATH}",
 )
 def remind_json_to_md(json: str, daily: bool):
@@ -85,5 +85,5 @@ def remind_json_to_md(json: str, daily: bool):
 
     click.echo(md_list)
     if daily:
-        with open(get_md_file_path(md_folder_path) , "a+") as outfile:
+        with open(get_md_file_path(md_folder_path), "a") as outfile:
             outfile.writelines(md_list)

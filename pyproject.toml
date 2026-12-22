@@ -12,3 +12,6 @@ remind_json_to_md = "remind_json_to_md.remind_json_to_md:remind_json_to_md"
 [build-system]
 requires = ["flit_core<4"]
 build-backend = "flit_core.buildapi"
+
+[project.optional-dependencies]
+dev = ["build", "black"]

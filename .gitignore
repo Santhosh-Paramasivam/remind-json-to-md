@@ -1,4 +1,5 @@
 venv
+dist
 sample_output
 output.md
 **/__pycache__/

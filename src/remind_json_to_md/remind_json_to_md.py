@@ -37,7 +37,9 @@ def get_config(config: str) -> Path:
         raise FileNotFoundError(f"Config file not found: {config_path}")
     with open(config_path, "r") as config_file:
         try:
-            config_values = cast(dict[str, str], j.loads("".join(config_file.readlines())))
+            config_values = cast(
+                dict[str, str], j.loads("".join(config_file.readlines()))
+            )
         except j.JSONDecodeError:
             raise ValueError("Invalid JSON in config file")
         try:
@@ -58,22 +60,16 @@ class MarkdownElement(Enum):
 
 
 def filename_to_heading(input: str) -> str:
-    '''Convert a reminder ".rem" file to heading name by removing extension and making it upper-case'''
+    """Convert a reminder ".rem" file to heading name by removing extension and making it upper-case"""
     path = Path(input)
     return path.stem.upper()
 
 
-def format_into_md(element: MarkdownElement, input: str) -> str:
-    match element:
-        case MarkdownElement.HEADING_2:
-            return f"\n## {input}\n"
-        case MarkdownElement.HEADING_3:
-            return f"\n### {input}\n\n"
-        case MarkdownElement.CHECKBOX:
-            return f"- [ ] {input}\n"
-
-        case _:
-            raise ValueError("Unhandled MarkdownElement type in format_into_md")
+MD_FORMAT = {
+    MarkdownElement.HEADING_2: "\n## {}\n",
+    MarkdownElement.HEADING_3: "\n### {}\n\n",
+    MarkdownElement.CHECKBOX: "- [ ] {}\n",
+}
 
 
 @click.command
@@ -102,16 +98,18 @@ def remind_json_to_md(json: str, daily: bool, config: str):
     for entry_dict in json_dict:
         if "banner" in entry_dict:
             md_list.append(
-                format_into_md(MarkdownElement.HEADING_2, entry_dict["banner"])
+                MD_FORMAT[MarkdownElement.HEADING_2].format(entry_dict["banner"])
             )
             continue
 
         heading_name = filename_to_heading(entry_dict["filename"])
         if heading_name != previous_heading:
             previous_heading = heading_name
-            md_list.append(format_into_md(MarkdownElement.HEADING_3, previous_heading))
+            md_list.append(
+                MD_FORMAT[MarkdownElement.HEADING_3].format(previous_heading)
+            )
         md_list.append(
-            format_into_md(MarkdownElement.CHECKBOX, entry_dict["body"].strip('"'))
+            MD_FORMAT[MarkdownElement.CHECKBOX].format(entry_dict["body"].strip('"'))
         )
 
     click.echo(md_list)

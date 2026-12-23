@@ -3,3 +3,6 @@ dist
 sample_output
 output.md
 **/__pycache__/
+.coverage
+*.md
+*.json

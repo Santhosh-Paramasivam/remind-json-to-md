@@ -6,19 +6,35 @@ from datetime import datetime
 import click
 from json import loads
 
-CONFIG_PATH = Path.home() / ".config" / "remind_json_to_md.json"
+# config_path = Path.home() / ".config" / "remind_json_to_md.json"
 
 
 def get_md_file_path(md_folder_path: Path) -> Path:
+    """
+    Accepts path of folder with markdown files and returns the path of the markdown file to be created
+
+    Raises:
+        FileNotFoundError: if markdown folder is nonexistent
+    """
+    if not md_folder_path.exists():
+        raise FileNotFoundError(f"Directory not found: {md_folder_path}")
+
     current_date = datetime.now().date()
     return md_folder_path / (str(current_date) + ".md")
 
 
-def load_config() -> Path | None:
-    if not CONFIG_PATH.exists():
-        return None
-    with open(CONFIG_PATH, "r") as config:
-        config_values = cast(dict[str, str], loads("".join(config.readlines())))
+def get_config(config: str) -> Path:
+    """
+    Accepts the path of the config and returns the only config value: md_folder_path
+
+    Raises:
+        FileNotFoundError: if config file is nonexistent
+    """
+    config_path = Path(config)
+    if not config_path.exists():
+        raise FileNotFoundError(f"Config file not found: {config_path}")
+    with open(config_path, "r") as config_file:
+        config_values = cast(dict[str, str], loads("".join(config_file.readlines())))
         md_folder_path = Path(config_values["md_folder_path"])
         return md_folder_path
 
@@ -57,13 +73,19 @@ def format_into_md(element: MarkdownElement, input: str) -> str:
     "--daily",
     "-d",
     is_flag=True,
-    help=f"Write the output markdown into an obsidian dailies file specified in the {CONFIG_PATH}",
+    help="Write the output markdown into an obsidian dailies file specified in the config file",
 )
-def remind_json_to_md(json: str, daily: bool):
-    md_folder_path = load_config()
-    if not md_folder_path:
-        click.echo(f"Config does not exist at {CONFIG_PATH}")
-        return
+@click.option(
+    "--config",
+    "-c",
+    help="Specify the non-default path of a config file",
+    required=True,
+)
+def remind_json_to_md(json: str, daily: bool, config: str):
+    try:
+        md_folder_path = get_config(config)
+    except FileNotFoundError as e:
+        raise click.ClickException(str(e))
 
     json_dict = cast(list[dict[str, str]], loads(json))
     md_list = []

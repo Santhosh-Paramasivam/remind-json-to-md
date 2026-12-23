@@ -72,26 +72,7 @@ MD_FORMAT = {
 }
 
 
-@click.command
-@click.argument("json", help="The json input to be converted to markdown")
-@click.option(
-    "--daily",
-    "-d",
-    is_flag=True,
-    help="Write the output markdown into an obsidian dailies file specified in the config file",
-)
-@click.option(
-    "--config",
-    "-c",
-    help="Specify the non-default path of a config file",
-    required=True,
-)
-def remind_json_to_md(json: str, daily: bool, config: str):
-    try:
-        md_folder_path = get_config(config)
-    except FileNotFoundError as e:
-        raise click.ClickException(str(e))
-
+def build_md(json):
     json_dict = cast(list[dict[str, str]], j.loads(json))
     md_list = []
     previous_heading = None
@@ -112,6 +93,32 @@ def remind_json_to_md(json: str, daily: bool, config: str):
             MD_FORMAT[MarkdownElement.CHECKBOX].format(entry_dict["body"].strip('"'))
         )
 
+    return md_list
+
+
+
+@click.command
+@click.argument("json", help="The json input to be converted to markdown")
+@click.option(
+    "--daily",
+    "-d",
+    is_flag=True,
+    help="Write the output markdown into an obsidian dailies file specified in the config file",
+)
+@click.option(
+    "--config",
+    "-c",
+    help="Specify the non-default path of a config file",
+    required=True,
+)
+def remind_json_to_md(json: str, daily: bool, config: str):
+    try:
+        md_folder_path = get_config(config)
+    except FileNotFoundError as e:
+        raise click.ClickException(str(e))
+
+    md_list = build_md(json)
+    
     click.echo(md_list)
     if daily:
         with open(get_md_file_path(md_folder_path), "a") as outfile:

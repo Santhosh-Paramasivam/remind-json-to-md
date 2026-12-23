@@ -4,7 +4,7 @@ from pathlib import Path
 from datetime import datetime
 
 import click
-from json import loads
+import json as j
 
 # config_path = Path.home() / ".config" / "remind_json_to_md.json"
 
@@ -14,7 +14,7 @@ def get_md_file_path(md_folder_path: Path) -> Path:
     Accepts path of folder with markdown files and returns the path of the markdown file to be created
 
     Raises:
-        FileNotFoundError: if markdown folder is nonexistent
+        FileNotFoundError: Directory not found
     """
     if not md_folder_path.exists():
         raise FileNotFoundError(f"Directory not found: {md_folder_path}")
@@ -28,14 +28,22 @@ def get_config(config: str) -> Path:
     Accepts the path of the config and returns the only config value: md_folder_path
 
     Raises:
-        FileNotFoundError: if config file is nonexistent
+        FileNotFoundError: Config file not found
+        ValueError: Invalid JSON in config file
+        ValueError: Missing option md_folder_path in config file
     """
     config_path = Path(config)
     if not config_path.exists():
         raise FileNotFoundError(f"Config file not found: {config_path}")
     with open(config_path, "r") as config_file:
-        config_values = cast(dict[str, str], loads("".join(config_file.readlines())))
-        md_folder_path = Path(config_values["md_folder_path"])
+        try:
+            config_values = cast(dict[str, str], j.loads("".join(config_file.readlines())))
+        except j.JSONDecodeError:
+            raise ValueError("Invalid JSON in config file")
+        try:
+            md_folder_path = Path(config_values["md_folder_path"])
+        except KeyError:
+            raise ValueError("Missing option md_folder_path in config file")
         return md_folder_path
 
 
@@ -50,6 +58,7 @@ class MarkdownElement(Enum):
 
 
 def filename_to_heading(input: str) -> str:
+    '''Convert a reminder ".rem" file to heading name by removing extension and making it upper-case'''
     path = Path(input)
     return path.stem.upper()
 
@@ -87,7 +96,7 @@ def remind_json_to_md(json: str, daily: bool, config: str):
     except FileNotFoundError as e:
         raise click.ClickException(str(e))
 
-    json_dict = cast(list[dict[str, str]], loads(json))
+    json_dict = cast(list[dict[str, str]], j.loads(json))
     md_list = []
     previous_heading = None
     for entry_dict in json_dict:

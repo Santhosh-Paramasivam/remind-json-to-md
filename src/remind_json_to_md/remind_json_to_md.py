@@ -57,6 +57,7 @@ class MarkdownElement(Enum):
     HEADING_5 = 4
     HEADING_6 = 5
     CHECKBOX = 6
+    TODO_CHECKBOX = 7
 
 
 def filename_to_heading(input: str) -> str:
@@ -66,18 +67,24 @@ def filename_to_heading(input: str) -> str:
 
 
 MD_FORMAT = {
+    MarkdownElement.HEADING_1: "\n# {}\n",
     MarkdownElement.HEADING_2: "\n## {}\n",
     MarkdownElement.HEADING_3: "\n### {}\n\n",
     MarkdownElement.CHECKBOX: "- [ ] {}\n",
+    MarkdownElement.TODO_CHECKBOX: "- [ ] **TODO** {}\n",
 }
 
 
-def build_md(json):
+def build_md(json: str) -> list[str]:
+    '''
+    Iterates through the json output of remind and formats it as per the specification in `MD_FORMAT`
+    '''
     json_dict = cast(list[dict[str, str]], j.loads(json))
-    md_list = []
+    md_list = cast(list[str], [])
     previous_heading = None
     for entry_dict in json_dict:
         if "banner" in entry_dict:
+            md_list.append(MD_FORMAT[MarkdownElement.HEADING_1].format("TASKS"))
             md_list.append(
                 MD_FORMAT[MarkdownElement.HEADING_2].format(entry_dict["banner"])
             )
@@ -90,7 +97,9 @@ def build_md(json):
                 MD_FORMAT[MarkdownElement.HEADING_3].format(previous_heading)
             )
         md_list.append(
-            MD_FORMAT[MarkdownElement.CHECKBOX].format(entry_dict["body"].strip('"'))
+            MD_FORMAT[
+                    MarkdownElement.TODO_CHECKBOX if entry_dict["is_todo"] else MarkdownElement.CHECKBOX
+                ].format(entry_dict["body"].strip('"'))
         )
 
     return md_list
@@ -112,6 +121,9 @@ def build_md(json):
     required=True,
 )
 def remind_json_to_md(json: str, daily: bool, config: str):
+    '''
+    This program takes Dianne Skoll's remind program's json output and formats it into markdown and appends it to a markdown file, for example, an Obsidian daily with, --daily
+    '''
     try:
         md_folder_path = get_config(config)
     except FileNotFoundError as e:

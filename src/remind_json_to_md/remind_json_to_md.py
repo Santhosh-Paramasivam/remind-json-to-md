@@ -119,7 +119,9 @@ def remind_json_to_md(json: str, daily: bool, config: str):
 
     md_list = build_md(json)
     
-    click.echo(md_list)
+    # click.echo(md_list)
     if daily:
         with open(get_md_file_path(md_folder_path), "a") as outfile:
             outfile.writelines(md_list)
+    else:
+        click.echo(''.join(md_list))

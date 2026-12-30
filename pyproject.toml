@@ -1,6 +1,9 @@
 [project]
 name = "remind_json_to_md"
 version = "0.0.3"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 description = "Converts remind's json output to markdown"
 dependencies = [
     "click>=8.1",
@@ -8,6 +11,9 @@ dependencies = [
 
 [project.scripts]
 remind_json_to_md = "remind_json_to_md.remind_json_to_md:remind_json_to_md"
+
+[project.urls]
+Repository = "https://github.com/Santhosh-Paramasivam/remind-json-to-md.git"
 
 [build-system]
 requires = ["flit_core<4"]

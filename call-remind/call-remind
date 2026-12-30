@@ -1,0 +1,3 @@
+#!/bin/bash
+JSON=$(remind --json /home/$USER/syncthing/arch/personal-notes/reminders/index.rem)
+remind_json_to_md --config /home/$USER/.config/remind_json_to_md.json "$@" "$JSON"
